@@ -1,15 +1,11 @@
-RoomSense Web verification
+RoomSense Random Forest verification
 
-All 20,560 Python predictions compared with exported JavaScript model.
-Class mismatches: 0. Maximum probability difference: 2.220446049250313e-16.
-Held-out accuracy and confusion matrix exactly match the Python evaluation.
-Occupied and vacant dataset presets both tested in browser.
-Model-performance and dataset navigation tested.
-Explanation dialog opens and closes.
-Desktop (~1309 CSS px) and mobile 488px layouts inspected.
-Mobile document width equals viewport width: no horizontal overflow.
-Browser console error logs: none.
+Model: original app.py configuration, 200 trees, seed 42, balanced class weights.
+Evaluation: stratified 75/25 split. Final demo: separate forest fitted on all 20,560 rows.
+JavaScript vs Python inference checked on all 20,560 rows.
+No class mismatches. Maximum probability difference: 0.
+Both supplied occupied/vacant example presets return the expected class.
 JavaScript syntax checks passed.
 
-New private Site registered but source upload/publication was blocked by
-automatic approval review. Local website is complete; no deployment claimed.
+Historical Gradient Boosting and simulated presentation scores have been replaced.
+Occupied and vacant presets tested in-browser. Model comparison and confusion matrix checked in-browser.

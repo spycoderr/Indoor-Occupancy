@@ -1,46 +1,33 @@
-RoomSense Web — HTML, CSS and vanilla JavaScript
+# RoomSense: Random Forest occupancy detection
 
-RUN
-Open dist/index.html directly, or use a static server:
-    python3 -m http.server 8766 --directory dist
-Then open http://localhost:8766.
-No npm install, build, Python backend, database or Streamlit is required.
-Only optional Google Fonts need an external network; system-font fallbacks work offline.
+Static HTML/CSS/JavaScript occupancy demo based on the original IoT_Occupancy_Detection/app.py. The browser runs a real 200-tree Random Forest, using temperature, humidity, light, CO2 and humidity ratio. No backend, npm dependencies or environment variables are required.
 
-DEPLOY
-Upload the contents of dist/ to any static website host.
-index.html, style.css, app.js, predict.js and model-data.js must stay together.
-The existing Streamlit Cloud URL is a separate service; it does not host this site.
+## Vercel
 
-MODEL
-This site uses the real fitted Gradient Boosting model from the ML project,
-exported as its 100 regression trees plus learning rate and initial log odds.
-JavaScript implements the same float32 feature conversion and tree traversal.
-The model and probabilities are computed in the browser. Readings stay on the
-device. Dataset example presets are genuine training-period readings.
+Import spycoderr/Indoor-Occupancy, branch main. Framework: Other. Root: ./, Output: ., Build Command: empty. vercel.json supplies these settings.
 
-VERIFIED RESULTS
-Chronological test: 5,140 readings, with a 60-minute training/test gap.
-Accuracy 99.44%; precision 97.68%; recall 99.73%; occupied-class F1 98.69%.
-Confusion matrix, actual rows / predicted columns, class order vacant, occupied:
-    4017    26
-       3  1094
-Mean temporal-validation accuracy: 97.93% (separate from the final test).
-The classifier was selected on training-only validation F1.
+Live site: https://indooroccupancy.vercel.app/
 
-VALIDATION
-JavaScript predictions checked against sklearn on all 20,560 supplied readings.
-Zero class mismatches; max probability difference 2.23e-16.
-Original test confusion matrix and accuracy exactly reproduced.
-Both example presets tested in-browser; desktop/mobile and navigation checked.
+## Model and results
 
-LIMITATIONS
-Manual entry; no live sensors. Probabilities are uncalibrated estimates.
-One short collection period, not proof of generalization to other rooms.
-No simulated presentation results are used in this site.
+The original app uses RandomForestClassifier(n_estimators=200, random_state=42, class_weight="balanced", n_jobs=-1).
 
-DEVELOPMENT
-export_model.py regenerates model-data.js from the existing Python project.
-Run using that project's Python environment. It also creates local verification
-fixtures, excluded from the hosted source. Then run: node verify_model.cjs
-The deployable site itself requires only the five files in dist/.
+An evaluation model trains on 15,420 rows and tests on 5,140 rows using a stratified 75/25 split with seed 42. A separate final demo model then fits all 20,560 rows. This website exports that final model, matching the original app's behavior.
+
+Reproduced test scores (scikit-learn 1.6.1): accuracy 99.24%, precision 97.91%, recall 98.82%, F1 98.36%. Confusion matrix, actual rows / predicted columns, vacant then occupied: [[3928,25],[14,1173]]. These scores describe the held-out evaluation model, not unseen-data validation of the final full-data model.
+
+The five-family comparison reruns the notebook's model families on the app's common split. Decision Tree and Gradient Boosting use seed 42 for reproducibility. Logistic Regression uses max_iter=2000. KNN uses floor(sqrt(training rows)), Minkowski distance with p=2. Random Forest remains the original app's selected demo model.
+
+The supplied original folder omitted Occupancy.csv. Training used the existing local project dataset: 20,560 rows, SHA-256 7f84fc99a679e9562ed1d5945ac9f6864cf54b6334a09e220b8fac8e7c743e4c. No synthetic results are used.
+
+## Verification
+
+All 20,560 browser-model predictions were compared against the fitted Python forest. See VERIFICATION.txt. Training data and private verification fixtures are not hosted.
+
+## Local preview
+
+Run python3 -m http.server 8766 from this folder, then open http://localhost:8766.
+
+## Limits
+
+Manual readings only. No physical sensors are connected. Probabilities are uncalibrated. A random split can mix nearby timestamps across training and testing. It does not establish performance in other rooms or future periods. Energy savings have not been measured.
